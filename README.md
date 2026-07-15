@@ -35,7 +35,7 @@ DalamudStandaloneCN.exe init
 DalamudStandaloneCN.exe status
 ```
 
-首次运行会创建：
+首次运行会创建所需目录；`dalamudConfig.json` 会在 Dalamud 首次成功运行后生成：
 
 ```text
 %APPDATA%\DalamudStandaloneCN
@@ -52,6 +52,7 @@ DalamudStandaloneCN.exe status
 ```
 
 配置文件位于 `%APPDATA%\DalamudStandaloneCN\config\standalone.json`。目录字段可以使用相对于数据根目录的路径，也可以使用绝对路径。可通过环境变量 `DALAMUD_STANDALONE_HOME` 覆盖数据根目录。
+壳会通过注入 StartInfo 将 `runtimeDirectory` 传给 Standalone 版 `Dalamud.Boot`，因此自定义 Runtime 路径不依赖游戏进程继承环境变量。
 
 至少需要在配置中准备：
 

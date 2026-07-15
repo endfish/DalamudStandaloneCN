@@ -64,13 +64,13 @@ internal sealed class InjectionService(
             CreateNoWindow = true,
         };
 
-        startInfo.Environment["DALAMUD_RUNTIME"] = payload.Layout.RuntimeDirectory;
         AddArgument(startInfo, "inject");
         AddArgument(startInfo, target.ProcessId.ToString(CultureInfo.InvariantCulture));
         AddArgument(startInfo, $"--dalamud-working-directory={payload.Layout.PayloadDirectory}");
         AddArgument(startInfo, $"--dalamud-configuration-path={paths.DalamudConfigurationPath}");
         AddArgument(startInfo, $"--dalamud-plugin-directory={paths.InstalledPluginsDirectory}");
         AddArgument(startInfo, $"--dalamud-asset-directory={payload.Layout.AssetDirectory}");
+        AddArgument(startInfo, $"--dalamud-runtime-directory={payload.Layout.RuntimeDirectory}");
         AddArgument(startInfo, $"--dalamud-temp-directory={paths.TempDirectory}");
         AddArgument(startInfo, $"--dalamud-delay-initialize={configuration.InitializationDelayMs}");
         AddArgument(startInfo, "--dalamud-client-language=chinesesimplified");
@@ -112,4 +112,3 @@ internal sealed class InjectionService(
     private static IEnumerable<string> SplitLines(string value) =>
         value.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }
-
