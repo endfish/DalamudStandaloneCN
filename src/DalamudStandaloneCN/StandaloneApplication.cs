@@ -2,11 +2,39 @@ using DalamudStandaloneCN.Configuration;
 using DalamudStandaloneCN.Infrastructure;
 using DalamudStandaloneCN.Models;
 using DalamudStandaloneCN.Services;
+using DalamudStandaloneCN.Windows;
 
 namespace DalamudStandaloneCN;
 
 internal static class StandaloneApplication
 {
+    public static int RunGui()
+    {
+        var paths = StandalonePaths.Create();
+        paths.EnsureDirectories();
+        using var logger = new StandaloneLogger(paths);
+
+        try
+        {
+            var configuration = new ConfigurationStore(paths).LoadOrCreate();
+            var gameProcessService = new GameProcessService();
+            var payloadValidator = new PayloadValidator(paths);
+            var injectionService = new InjectionService(paths, payloadValidator, logger);
+            Application.Run(new LauncherForm(configuration, gameProcessService, injectionService, logger));
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            logger.Error(ex.ToString());
+            MessageBox.Show(
+                $"独立卫月启动失败。\n\n{ex.Message}",
+                "Dalamud Standalone CN",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return 1;
+        }
+    }
+
     public static async Task<int> RunAsync(string[] args)
     {
         var paths = StandalonePaths.Create();

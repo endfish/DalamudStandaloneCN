@@ -1,9 +1,23 @@
 using System.Text;
 
 using DalamudStandaloneCN;
+using DalamudStandaloneCN.Infrastructure;
 
-Console.OutputEncoding = Encoding.UTF8;
-Console.InputEncoding = Encoding.UTF8;
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Console.InputEncoding = Encoding.UTF8;
 
-return await StandaloneApplication.RunAsync(args);
+        if (args.Length == 0)
+        {
+            ConsoleWindow.HideIfOwnedByCurrentProcess();
+            ApplicationConfiguration.Initialize();
+            return StandaloneApplication.RunGui();
+        }
 
+        return StandaloneApplication.RunAsync(args).GetAwaiter().GetResult();
+    }
+}

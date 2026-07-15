@@ -8,6 +8,7 @@
 
 当前实现提供：
 
+- 无参数双击启动的国服游戏进程选择与注入界面。
 - 完全独立的 `%APPDATA%\DalamudStandaloneCN` 数据目录。
 - 本地 Payload、Runtime、Assets 和插件目录检查。
 - 游戏进程、版本与重复注入状态检查。
@@ -64,6 +65,10 @@ DalamudStandaloneCN.exe status
 - 已验证的 `supportedGameVersions`
 
 ## 使用
+
+直接双击 `DalamudStandaloneCN.exe` 会打开简洁的进程选择界面。找到唯一可用的国服游戏进程时会自动选中；存在多个进程时可从下拉框选择，然后点击“注入游戏”。界面不会绕过版本、重复注入或模块状态检查。
+
+现有命令行入口继续保留。
 
 查看状态：
 
