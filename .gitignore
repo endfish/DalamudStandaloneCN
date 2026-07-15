@@ -1,0 +1,26 @@
+.vs/
+.vscode/
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.log
+*.dmp
+*.zip
+*.7z
+*.exe
+*.dll
+
+# Standalone runtime data must never be committed.
+assets/
+config/
+imports/
+installedPlugins/
+logs/
+payloads/
+pluginConfigs/
+runtime/
+temp/
+
