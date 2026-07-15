@@ -64,6 +64,7 @@ internal sealed class GameProcessService
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
         {
+            moduleState = DalamudModuleState.Unknown;
             inspectionError = string.IsNullOrWhiteSpace(inspectionError)
                                   ? $"无法枚举模块：{ex.Message}"
                                   : $"{inspectionError}；无法枚举模块：{ex.Message}";
@@ -77,4 +78,3 @@ internal sealed class GameProcessService
             inspectionError);
     }
 }
-
