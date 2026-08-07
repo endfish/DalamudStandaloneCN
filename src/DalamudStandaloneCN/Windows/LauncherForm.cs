@@ -17,6 +17,9 @@ internal sealed class LauncherForm : Form
     private readonly Label processDetailsLabel = new();
     private readonly Label statusLabel = new();
     private readonly System.Windows.Forms.Timer refreshTimer = new();
+    private readonly ContextMenuStrip trayMenu = new();
+    private readonly NotifyIcon trayIcon = new();
+    private Icon? applicationIcon;
     private bool injectionInProgress;
 
     public LauncherForm(
@@ -32,17 +35,26 @@ internal sealed class LauncherForm : Form
 
         this.InitializeWindow();
         this.InitializeControls();
+        this.InitializeTrayIcon();
 
         this.processComboBox.SelectedIndexChanged += (_, _) => this.UpdateSelectionState();
         this.refreshButton.Click += (_, _) => this.RefreshProcesses();
         this.injectButton.Click += this.InjectButtonClickAsync;
         this.refreshTimer.Tick += (_, _) => this.RefreshProcesses();
+        this.Resize += (_, _) => this.HideToTrayWhenMinimized();
         this.Shown += (_, _) =>
         {
             this.RefreshProcesses();
             this.refreshTimer.Start();
         };
-        this.FormClosed += (_, _) => this.refreshTimer.Dispose();
+        this.FormClosed += (_, _) =>
+        {
+            this.refreshTimer.Dispose();
+            this.trayIcon.Visible = false;
+            this.trayIcon.Dispose();
+            this.trayMenu.Dispose();
+            this.applicationIcon?.Dispose();
+        };
     }
 
     private SelectedGameProcess? SelectedProcess => this.processComboBox.SelectedItem as SelectedGameProcess;
@@ -57,6 +69,14 @@ internal sealed class LauncherForm : Form
         this.StartPosition = FormStartPosition.CenterScreen;
         this.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
         this.AutoScaleMode = AutoScaleMode.Dpi;
+
+        var executablePath = Environment.ProcessPath;
+        if (!string.IsNullOrWhiteSpace(executablePath))
+        {
+            this.applicationIcon = Icon.ExtractAssociatedIcon(executablePath);
+            if (this.applicationIcon is not null)
+                this.Icon = this.applicationIcon;
+        }
     }
 
     private void InitializeControls()
@@ -100,6 +120,44 @@ internal sealed class LauncherForm : Form
         this.Controls.Add(this.injectButton);
         this.Controls.Add(this.statusLabel);
         this.AcceptButton = this.injectButton;
+    }
+
+    private void InitializeTrayIcon()
+    {
+        var showWindowItem = new ToolStripMenuItem("显示主窗口");
+        showWindowItem.Click += (_, _) => this.RestoreFromTray();
+
+        var exitItem = new ToolStripMenuItem("退出");
+        exitItem.Click += (_, _) => this.Close();
+
+        this.trayMenu.Items.Add(showWindowItem);
+        this.trayMenu.Items.Add(new ToolStripSeparator());
+        this.trayMenu.Items.Add(exitItem);
+
+        this.trayIcon.ContextMenuStrip = this.trayMenu;
+        this.trayIcon.Icon = this.applicationIcon ?? SystemIcons.Application;
+        this.trayIcon.Text = "Dalamud Standalone CN";
+        this.trayIcon.Visible = false;
+        this.trayIcon.DoubleClick += (_, _) => this.RestoreFromTray();
+    }
+
+    private void HideToTrayWhenMinimized()
+    {
+        if (this.WindowState != FormWindowState.Minimized)
+            return;
+
+        this.ShowInTaskbar = false;
+        this.Hide();
+        this.trayIcon.Visible = true;
+    }
+
+    private void RestoreFromTray()
+    {
+        this.trayIcon.Visible = false;
+        this.ShowInTaskbar = true;
+        this.Show();
+        this.WindowState = FormWindowState.Normal;
+        this.Activate();
     }
 
     private void RefreshProcesses()
